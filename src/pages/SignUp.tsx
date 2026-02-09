@@ -1,4 +1,4 @@
-
+import { API_BASE_URL } from "@/lib/api";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ const SignUp = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async(e: React.FormEvent) => {
     e.preventDefault();
     
     if (password !== confirmPassword) {
@@ -31,19 +31,40 @@ const SignUp = () => {
     setIsLoading(true);
 
     // This is a mock registration - in a real app, you'd connect to a backend
-    setTimeout(() => {
-      // Save user info to localStorage for demo purposes
-      localStorage.setItem("user", JSON.stringify({ name, email }));
-      
-      setIsLoading(false);
-      toast({
-        title: "Account created",
-        description: "Your account has been created successfully.",
-      });
-      
-      // Force a page refresh to update all components with login state
-      window.location.href = "/";
-    }, 1000);
+   const result= await fetch(API_BASE_URL + "/register", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({name, email, password})
+   }
+   ) 
+   const data=await result.json()
+   if(data.message === "fill correctly"){
+    setIsLoading(false)
+    toast({
+      title: "Enter all details properly",
+      variant: "destructive"
+    })
+    return
+   }
+
+   if(data.message === "please login"){
+    setIsLoading(false)
+    toast({
+      title: "User has been registered, please login",
+      variant: "destructive"
+    })
+     navigate("/login")
+    return
+   }
+
+   localStorage.setItem("user", JSON.stringify({name, email}))
+   setIsLoading(false)
+   toast({
+    title:"Account created successfully"
+   })
+   navigate("/")
   };
 
   const toggleShowPassword = () => setShowPassword(!showPassword);
